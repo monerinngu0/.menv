@@ -1,3 +1,27 @@
+Enable-NetFirewallRule -DisplayName "menv8000"
+mserver --root ~/music
+
+
+### IPアドレスが変わった時
+$lanIp = (Get-NetIPAddress -InterfaceAlias "Wi-Fi" -AddressFamily IPv4 |
+    Select-Object -First 1).IPAddress
+
+### 確認
+netsh interface portproxy show all
+
+### 削除
+netsh interface portproxy delete v4tov4 listenaddress=192.168.10.[15] listenport=8000
+
+### 追加更新
+netsh interface portproxy add v4tov4 listenaddress=$lanIp listenport=8000 connectaddress=127.0.0.1 connectport=8000
+
+"http://${lanIp}:8000/song/"
+
+$lanIp
+
+# 終了時
+Disable-NetFirewallRule -DisplayName "menv8000"
+
 ## 1. Windowsのportproxyを追加する
 
 管理者権限のPowerShellで実行する。
